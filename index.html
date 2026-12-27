@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Mi Tiempo · Registro Personal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.5; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Contenedor principal estilo app móvil -->
+    <div id="app-shell" class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-2xl shadow-slate-200/80 flex flex-col relative overflow-x-hidden">
+
+        <!-- Cabecera superior fija -->
+        <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-5 py-4 flex items-center justify-between">
+            <div>
+                <h1 id="header-title" class="text-xl font-extrabold tracking-tight text-slate-900">Hoy</h1>
+                <p id="header-subtitle" class="text-xs font-medium text-slate-500 capitalize">Cargando fecha...</p>
+            </div>
+            <div id="header-badge" class="flex items-center gap-1.5 bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full text-xs font-bold">
+                <span>⏱️</span>
+                <span id="today-total-badge">0 min</span>
+            </div>
+        </header>
+
+        <!-- Área de contenido dinámico -->
+        <main id="main-content" class="flex-1 px-4 pt-4 pb-28 space-y-5">
+            <div class="flex flex-col items-center justify-center py-20 space-y-3 text-center">
+                <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                <p class="text-sm font-bold text-slate-600">Cargando Mi Tiempo...</p>
+            </div>
+        </main>
+
+        <!-- Barra de navegación inferior fija -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-3 py-2 z-30 flex items-center justify-around">
+            <button type="button" onclick="switchTab('register')" id="nav-register" class="nav-btn flex flex-col items-center justify-center py-1.5 px-4 rounded-2xl transition-all text-indigo-600">
+                <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                <span class="text-[11px] font-semibold">Registrar</span>
+            </button>
+
+            <button type="button" onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex flex-col items-center justify-center py-1.5 px-4 rounded-2xl transition-all text-slate-400 hover:text-slate-600">
+                <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                </svg>
+                <span class="text-[11px] font-semibold">Gráficos</span>
+            </button>
+
+            <button type="button" onclick="switchTab('activities')" id="nav-activities" class="nav-btn flex flex-col items-center justify-center py-1.5 px-4 rounded-2xl transition-all text-slate-400 hover:text-slate-600">
+                <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                </svg>
+                <span class="text-[11px] font-semibold">Actividades</span>
+            </button>
+        </nav>
+
+        <!-- Contenedor de Modales -->
+        <div id="modal-backdrop" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-40 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal(event)">
+            <div id="modal-content" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto animate-slide-up" onclick="event.stopPropagation()">
+            </div>
+        </div>
+
+        <!-- Notificación flotante (Toast) -->
+        <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+            <div class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+                <span id="toast-icon">✅</span>
+                <span id="toast-msg">Guardado</span>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /* =====================================================================
+           1. CONFIGURACIÓN DE FIREBASE, PILARES, ACTIVIDADES Y ESTADO GLOBAL
+           ===================================================================== */
+
+        const LOCAL_STORAGE_KEY = 'mi_tiempo_backup_v2';
+
+        // Configuración de tu proyecto personal de Firebase (mi-tiempo-525d0)
+        const USER_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBHBAjQOArRVO0KJ6KjeBVSRVdTADz4XcA",
+            authDomain: "mi-tiempo-525d0.firebaseapp.com",
+            projectId: "mi-tiempo-525d0",
+            storageBucket: "mi-tiempo-525d0.firebasestorage.app",
+            messagingSenderId: "489551068441",
+            appId: "1:489551068441:web:e46869953e45d8fab3d988",
+            measurementId: "G-5E1E1D2EJL"
+        };
+
+        const appId = 'mi-tiempo-app';
+        const firebaseConfig = USER_FIREBASE_CONFIG;
+
+        let db = null;
+        let auth = null;
+        let googleProvider = null;
+        let currentUser = null;
+        let unsubActivities = null;
+        let unsubLogs = null;
+        let toastTimer = null;
+
+        const PILLARS = {
+            desarrollo: {
+                id: 'desarrollo',
+                name: 'Desarrollo',
+                subtitle: 'Crecimiento y docencia',
+                color: '#3b82f6',
+                bgSoft: 'bg-blue-50',
+                textClass: 'text-blue-700',
+                dotClass: 'bg-blue-500'
+            },
+            salud: {
+                id: 'salud',
+                name: 'Salud',
+                subtitle: 'Cuerpo y bienestar',
+                color: '#10b981',
+                bgSoft: 'bg-emerald-50',
+                textClass: 'text-emerald-700',
+                dotClass: 'bg-emerald-500'
+            },
+            disfrute: {
+                id: 'disfrute',
+                name: 'Disfrute',
+                subtitle: 'Creatividad y ocio',
+                color: '#f97316',
+                bgSoft: 'bg-orange-50',
+                textClass: 'text-orange-700',
+                dotClass: 'bg-orange-500'
+            }
+        };
+
+        const PILLAR_ORDER = ['desarrollo', 'salud', 'disfrute'];
+
+        const DEFAULT_ACTIVITIES = [
+            {
+                id: 'clases',
+                name: 'Clases',
+                pillar: 'desarrollo',
+                icon: '📚',
+                color: '#1d4ed8',
+                subtags: [],
+                placeholder: 'Ej: Preparación unidad 4, corrección de exámenes...',
+                archived: false,
+                order: 0
+            },
+            {
+                id: 'formacion',
+                name: 'Formación',
+                pillar: 'desarrollo',
+                icon: '🎓',
+                color: '#0ea5e9',
+                subtags: [],
+                placeholder: 'Ej: Presentación del módulo 2, sesión impartida...',
+                archived: false,
+                order: 1
+            },
+            {
+                id: 'ingles',
+                name: 'Inglés',
+                pillar: 'desarrollo',
+                icon: '🇬🇧',
+                color: '#8b5cf6',
+                subtags: [],
+                placeholder: 'Ej: Capítulo de podcast, repaso de vocabulario...',
+                archived: false,
+                order: 2
+            },
+            {
+                id: 'deporte',
+                name: 'Deporte',
+                pillar: 'salud',
+                icon: '🏃',
+                color: '#10b981',
+                subtags: ['Correr', 'Fuerza'],
+                subtagPlaceholders: {
+                    Correr: 'Ej: 7 km en 42 min, ritmo suave...',
+                    Fuerza: 'Ej: Rutina de tren superior, 40 min...'
+                },
+                placeholder: 'Ej: Entrenamiento de hoy...',
+                archived: false,
+                order: 3
+            },
+            {
+                id: 'musica',
+                name: 'Música',
+                pillar: 'disfrute',
+                icon: '🎸',
+                color: '#f97316',
+                subtags: [],
+                placeholder: 'Ej: Línea de bajo de Superstition, práctica con metrónomo...',
+                archived: false,
+                order: 4
+            },
+            {
+                id: 'lectura',
+                name: 'Lectura',
+                pillar: 'disfrute',
+                icon: '📖',
+                color: '#ec4899',
+                subtags: [],
+                placeholder: 'Ej: 30 páginas de novela, capítulo sobre pedagogía...',
+                archived: false,
+                order: 5
+            },
+            {
+                id: 'tiempo_libre',
+                name: 'Tiempo libre',
+                pillar: 'disfrute',
+                icon: '☕',
+                color: '#eab308',
+                subtags: [],
+                placeholder: 'Ej: Paseo tranquilo, concierto, cena con amigos...',
+                archived: false,
+                order: 6
+            }
+        ];
+
+        const QUICK_DURATIONS = [15, 30, 45, 60, 90, 120];
+        const MONTHS_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        const MONTHS_LONG = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        const DAYS_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+        const state = {
+            currentTab: 'register',
+            activities: [],
+            logs: [],
+            isLoading: true,
+            needsAuth: false,
+            authError: '',
+            userEmail: '',
+            userName: '',
+            syncStatus: 'Conectando...',
+            isCloudConnected: false,
+            statsPeriod: 'week',
+            statsAnchorDate: new Date(),
+            statsFilterActivity: 'all',
+            statsSelectedPillar: null
+        };
+
+        /* =====================================================================
+           2. UTILIDADES DE FECHAS, TEXTO Y FORMATO
+           ===================================================================== */
+
+        function cloneData(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function toISODate(date) {
+            const d = new Date(date);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function parseISODate(iso) {
+            const [y, m, d] = String(iso).split('-').map(Number);
+            return new Date(y, (m || 1) - 1, d || 1);
+        }
+
+        function formatDuration(minutes) {
+            const total = Math.round(Number(minutes) || 0);
+            if (total <= 0) return '0 min';
+            const h = Math.floor(total / 60);
+            const m = total % 60;
+            if (h === 0) return `${m} min`;
+            if (m === 0) return `${h} h`;
+            return `${h} h ${m} m`;
+        }
+
+        function formatHoursDecimal(minutes) {
+            const hrs = (Number(minutes) || 0) / 60;
+            return hrs % 1 === 0 ? `${hrs} h` : `${hrs.toFixed(1).replace('.', ',')} h`;
+        }
+
+        function formatHumanDate(iso) {
+            const d = parseISODate(iso);
+            return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()].toLowerCase()}`;
+        }
+
+        function getMondayOfWeek(date) {
+            const d = new Date(date);
+            d.setHours(0, 0, 0, 0);
+            const day = d.getDay();
+            const diff = day === 0 ? -6 : 1 - day;
+            d.setDate(d.getDate() + diff);
+            return d;
+        }
+
+        function getSundayOfWeek(date) {
+            const mon = getMondayOfWeek(date);
+            const sun = new Date(mon);
+            sun.setDate(mon.getDate() + 6);
+            return sun;
+        }
+
+        function getActivity(id) {
+            return state.activities.find(a => a.id === id) || {
+                id: id || 'unknown',
+                name: 'Actividad',
+                pillar: 'desarrollo',
+                icon: '📌',
+                color: '#64748b',
+                subtags: [],
+                archived: false
+            };
+        }
+
+        /* =====================================================================
+           3. DATOS DE DEMOSTRACIÓN Y PERSISTENCIA (FIREBASE + RESPALDO LOCAL)
+           ===================================================================== */
+
+        function saveLocalBackup() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+                    activities: state.activities,
+                    logs: state.logs
+                }));
+            } catch (e) {
+                console.warn('No se pudo guardar copia local:', e);
+            }
+        }
+
+        function loadLocalBackup() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return null;
+                const data = JSON.parse(raw);
+                if (Array.isArray(data.activities) && Array.isArray(data.logs)) {
+                    const hasLectura = data.activities.some(a => a.id === 'lectura');
+                    if (!hasLectura) {
+                        const lectura = DEFAULT_ACTIVITIES.find(a => a.id === 'lectura');
+                        if (lectura) data.activities.push(cloneData(lectura));
+                    }
+                    return data;
+                }
+            } catch (e) {
+                console.warn('Error leyendo copia local:', e);
+            }
+            return null;
+        }
+
+        function generateDemoLogs() {
+            const logs = [];
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            let idCounter = 1;
+
+            const sampleNotes = {
+                clases: [
+                    'Preparación de diapositivas unidad 4',
+                    'Corrección de prácticas y rúbricas',
+                    'Diseño de actividad interactiva para el aula',
+                    'Revisión de materiales y planificación semanal'
+                ],
+                formacion: [
+                    'Guion y ejemplos prácticos para el módulo 2',
+                    'Sesión impartida a claustro sobre herramientas digitales',
+                    'Actualización de presentación y recursos compartidos',
+                    'Preparación de taller práctico para docentes'
+                ],
+                ingles: [
+                    'Episodio de podcast B2 + anotación de expresiones',
+                    'Repaso de phrasal verbs y práctica de speaking',
+                    'Lectura de artículo técnico en inglés',
+                    'Ejercicios de listening y vocabulario diario'
+                ],
+                deporte_Correr: [
+                    '7 km en 41 min, ritmo cómodo y buenas sensaciones',
+                    '5,5 km progresivos por el parque',
+                    '8 km suaves disfrutando del aire libre',
+                    'Series cortas + 4 km de calentamiento'
+                ],
+                deporte_Fuerza: [
+                    'Rutina completa de tren superior y core',
+                    'Sesión de piernas y movilidad articular',
+                    'Circuito funcional con mancuernas en casa',
+                    'Trabajo de espalda, hombros y planchas'
+                ],
+                musica: [
+                    'Línea de bajo de Superstition (estribillo)',
+                    'Práctica de escalas mayores con metrónomo a 95 bpm',
+                    'Preparación de Come Together para el repertorio',
+                    'Groove funk y técnica de mano derecha',
+                    'Repaso completo de 3 temas con backing track'
+                ],
+                lectura: [
+                    '35 páginas de novela antes de dormir',
+                    'Capítulo 3 de ensayo sobre aprendizaje y hábitos',
+                    'Lectura tranquila con café por la tarde',
+                    'Avance de 40 páginas, tramo final del libro'
+                ],
+                tiempo_libre: [
+                    'Paseo largo sin móvil y café',
+                    'Cena tranquila con amigos',
+                    'Película y descanso en el sofá',
+                    'Tarde de desconexión y charla'
+                ]
+            };
+
+            const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+            const startDate = new Date(today.getFullYear(), Math.max(0, today.getMonth() - 5), 1);
+
+            for (let d = new Date(startDate); d <= today; d.setDate(d.getDate() + 1)) {
+                const iso = toISODate(d);
+                const dayOfWeek = d.getDay();
+                const isRecentWeek = (today - d) / (1000 * 60 * 60 * 24) <= 7;
+
+                if (dayOfWeek >= 1 && dayOfWeek <= 5) {
+                    if (Math.random() < (isRecentWeek ? 0.7 : 0.4)) {
+                        logs.push({ id: `demo_${idCounter++}`, activityId: 'clases', subtag: '', minutes: pick([30, 45, 60, 90]), note: pick(sampleNotes.clases), date: iso });
+                    }
+                    if (Math.random() < (isRecentWeek ? 0.5 : 0.25)) {
+                        logs.push({ id: `demo_${idCounter++}`, activityId: 'formacion', subtag: '', minutes: pick([45, 60, 90]), note: pick(sampleNotes.formacion), date: iso });
+                    }
+                    if (Math.random() < (isRecentWeek ? 0.65 : 0.4)) {
+                        logs.push({ id: `demo_${idCounter++}`, activityId: 'ingles', subtag: '', minutes: pick([15, 30, 45]), note: pick(sampleNotes.ingles), date: iso });
+                    }
+                    if (Math.random() < (isRecentWeek ? 0.6 : 0.4)) {
+                        const sub = Math.random() < 0.5 ? 'Correr' : 'Fuerza';
+                        logs.push({ id: `demo_${idCounter++}`, activityId: 'deporte', subtag: sub, minutes: pick([45, 60]), note: pick(sampleNotes[`deporte_${sub}`]), date: iso });
+                    }
+                    if (Math.random() < (isRecentWeek ? 0.5 : 0.3)) {
+                        logs.push({ id: `demo_${idCounter++}`, activityId: 'musica', subtag: '', minutes: pick([30, 45, 60]), note: pick(sampleNotes.musica), date: iso });
+                    }
+                    if (Math.random() < (isRecentWeek ? 0.6 : 0.4)) {
+                        logs.push({ id: `demo_${idCounter++}`, activityId: 'lectura', subtag: '', minutes: pick([15, 30, 45]), note: pick(sampleNotes.lectura), date: iso });
+                    }
+                } else {
+                    if (Math.random() < 0.7) {
+                        const sub = Math.random() < 0.65 ? 'Correr' : 'Fuerza';
+                        logs.push({ id: `demo_${idCounter++}`, activityId: 'deporte', subtag: sub, minutes: pick([45, 60, 90]), note: pick(sampleNotes[`deporte_${sub}`]), date: iso });
+                    }
+                    if (Math.random() < 0.6) {
+                        logs.push({ id: `demo_${idCounter++}`, activityId: 'musica', subtag: '', minutes: pick([45, 60, 90]), note: pick(sampleNotes.musica), date: iso });
+                    }
+                    if (Math.random() < 0.65) {
+                        logs.push({ id: `demo_${idCounter++}`, activityId: 'lectura', subtag: '', minutes: pick([30, 45, 60]), note: pick(sampleNotes.lectura), date: iso });
+                    }
+                    if (Math.random() < 0.8) {
+                        logs.push({ id: `demo_${idCounter++}`, activityId: 'tiempo_libre', subtag: '', minutes: pick([60, 90, 120]), note: pick(sampleNotes.tiempo_libre), date: iso });
+                    }
+                }
+            }
+
+            const todayISO = toISODate(today);
+            if (!logs.some(l => l.date === todayISO)) {
+                logs.push(
+                    { id: `demo_${idCounter++}`, activityId: 'deporte', subtag: 'Correr', minutes: 45, note: '7 km a ritmo suave, muy buenas sensaciones', date: todayISO },
+                    { id: `demo_${idCounter++}`, activityId: 'lectura', subtag: '', minutes: 30, note: '35 páginas de novela antes de cenar', date: todayISO }
+                );
+            }
+
+            return logs;
+        }
+
+        function getUserCollectionRef(collectionName) {
+            return collection(db, 'artifacts', appId, 'users', currentUser.uid, collectionName);
+        }
+
+        function getUserDocRef(collectionName, docId) {
+            return doc(db, 'artifacts', appId, 'users', currentUser.uid, collectionName, docId);
+        }
+
+        async function commitBatchedWrites(operations) {
+            const CHUNK_SIZE = 400;
+            for (let i = 0; i < operations.length; i += CHUNK_SIZE) {
+                const batch = writeBatch(db);
+                const chunk = operations.slice(i, i + CHUNK_SIZE);
+                chunk.forEach(op => {
+                    if (op.type === 'set') batch.set(op.ref, op.data);
+                    else if (op.type === 'delete') batch.delete(op.ref);
+                });
+                await batch.commit();
+            }
+        }
+
+        function activateLocalFallback(statusText) {
+            const backup = loadLocalBackup();
+            if (backup) {
+                state.activities = backup.activities;
+                state.logs = backup.logs;
+            } else {
+                state.activities = cloneData(DEFAULT_ACTIVITIES);
+                state.logs = generateDemoLogs();
+                saveLocalBackup();
+            }
+            state.isCloudConnected = false;
+            state.needsAuth = false;
+            state.syncStatus = statusText;
+            state.isLoading = false;
+            renderApp();
+        }
+
+        async function loadUserCloudData(user) {
+            currentUser = user;
+            state.userEmail = user.email || '';
+            state.userName = user.displayName || 'Usuario';
+            state.needsAuth = false;
+            state.authError = '';
+            state.isLoading = true;
+            renderApp();
+
+            try {
+                const actsSnap = await getDocs(getUserCollectionRef('activities'));
+                if (actsSnap.empty) {
+                    const ops = [];
+                    DEFAULT_ACTIVITIES.forEach((act, idx) => {
+                        ops.push({ type: 'set', ref: getUserDocRef('activities', act.id), data: { ...act, order: idx } });
+                    });
+                    generateDemoLogs().forEach(log => {
+                        ops.push({ type: 'set', ref: getUserDocRef('logs', log.id), data: log });
+                    });
+                    await commitBatchedWrites(ops);
+                } else {
+                    const hasLectura = actsSnap.docs.some(d => d.id === 'lectura');
+                    if (!hasLectura) {
+                        const lecturaAct = DEFAULT_ACTIVITIES.find(a => a.id === 'lectura');
+                        if (lecturaAct) {
+                            await setDoc(getUserDocRef('activities', lecturaAct.id), { ...lecturaAct, order: actsSnap.size });
+                        }
+                    }
+                }
+
+                subscribeToCloudData();
+            } catch (err) {
+                console.error('Error cargando datos de Firestore:', err);
+                activateLocalFallback('Modo local (revisar reglas)');
+            }
+        }
+
+        function initFirebaseAndLoad() {
+            state.isLoading = true;
+            renderApp();
+
+            if (!firebaseConfig || !firebaseConfig.apiKey) {
+                activateLocalFallback('Guardado local (sin Firebase)');
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                googleProvider = new GoogleAuthProvider();
+
+                let authResolved = false;
+                setTimeout(() => {
+                    if (!authResolved && state.isLoading) {
+                        state.isLoading = false;
+                        state.needsAuth = true;
+                        state.syncStatus = 'Sin sesión';
+                        renderApp();
+                    }
+                }, 5000);
+
+                onAuthStateChanged(auth, (user) => {
+                    authResolved = true;
+                    if (user) {
+                        loadUserCloudData(user);
+                    } else {
+                        currentUser = null;
+                        state.userEmail = '';
+                        state.userName = '';
+                        state.isCloudConnected = false;
+                        if (unsubActivities) { unsubActivities(); unsubActivities = null; }
+                        if (unsubLogs) { unsubLogs(); unsubLogs = null; }
+                        state.isLoading = false;
+                        state.needsAuth = true;
+                        state.syncStatus = 'Sin sesión';
+                        renderApp();
+                    }
+                });
+            } catch (err) {
+                console.error('Error inicializando Firebase:', err);
+                activateLocalFallback('Modo local (error config)');
+            }
+        }
+
+        async function loginWithGoogle() {
+            if (!auth || !googleProvider) {
+                showToast('Firebase no disponible', '⚠️');
+                return;
+            }
+            state.authError = '';
+            renderApp();
+            try {
+                await signInWithPopup(auth, googleProvider);
+                showToast('Sesión iniciada con Google', '✅');
+            } catch (err) {
+                console.error('Error en login con Google:', err);
+                if (err.code === 'auth/unauthorized-domain') {
+                    state.authError = 'Este dominio aún no está autorizado en Firebase (es normal en la vista previa). Cuando publiques la web o añadas el dominio en Firebase Authentication, funcionará al instante. Mientras tanto, puedes usar el modo local.';
+                } else if (err.code === 'auth/popup-blocked') {
+                    state.authError = 'El navegador ha bloqueado la ventana emergente de Google. Permite ventanas emergentes o prueba en tu navegador del móvil.';
+                } else if (err.code !== 'auth/popup-closed-by-user') {
+                    state.authError = 'No se pudo iniciar sesión con Google (' + (err.code || 'error') + ').';
+                }
+                renderApp();
+            }
+        }
+
+        function useLocalMode() {
+            activateLocalFallback('Modo local (este dispositivo)');
+            showToast('Modo local activado', '📱');
+        }
+
+        async function logoutUser() {
+            try {
+                if (auth && currentUser) {
+                    await signOut(auth);
+                    showToast('Sesión cerrada', '👋');
+                } else {
+                    state.needsAuth = true;
+                    renderApp();
+                }
+            } catch (err) {
+                console.error('Error al cerrar sesión:', err);
+                showToast('Error al cerrar sesión', '⚠️');
+            }
+        }
+
+        function subscribeToCloudData() {
+            if (!currentUser || !db) return;
+
+            let actsReady = false;
+            let logsReady = false;
+
+            const checkReady = () => {
+                if (actsReady && logsReady) {
+                    state.isCloudConnected = true;
+                    state.isLoading = false;
+                    state.syncStatus = 'Sincronizado en la nube';
+                    saveLocalBackup();
+                    renderApp();
+                }
+            };
+
+            if (unsubActivities) unsubActivities();
+            if (unsubLogs) unsubLogs();
+
+            unsubActivities = onSnapshot(
+                getUserCollectionRef('activities'),
+                (snapshot) => {
+                    state.activities = snapshot.docs
+                        .map(d => ({ id: d.id, ...d.data() }))
+                        .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+                    actsReady = true;
+                    checkReady();
+                    if (!state.isLoading) {
+                        saveLocalBackup();
+                        renderApp();
+                    }
+                },
+                (error) => {
+                    console.error('Error escuchando actividades:', error);
+                    activateLocalFallback('Modo local (error nube)');
+                }
+            );
+
+            unsubLogs = onSnapshot(
+                getUserCollectionRef('logs'),
+                (snapshot) => {
+                    state.logs = snapshot.docs
+                        .map(d => ({ id: d.id, ...d.data() }))
+                        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+                    logsReady = true;
+                    checkReady();
+                    if (!state.isLoading) {
+                        saveLocalBackup();
+                        renderApp();
+                    }
+                },
+                (error) => {
+                    console.error('Error escuchando registros:', error);
+                    activateLocalFallback('Modo local (error nube)');
+                }
+            );
+        }
+
+        async function saveActivityToCloud(activity) {
+            if (!state.isCloudConnected || !currentUser || !db) return;
+            await setDoc(getUserDocRef('activities', activity.id), activity);
+        }
+
+        async function saveLogToCloud(log) {
+            if (!state.isCloudConnected || !currentUser || !db) return;
+            await setDoc(getUserDocRef('logs', log.id), log);
+        }
+
+        async function deleteLogFromCloud(logId) {
+            if (!state.isCloudConnected || !currentUser || !db) return;
+            await deleteDoc(getUserDocRef('logs', logId));
+        }
+
+        /* =====================================================================
+           4. NAVEGACIÓN Y RENDER PRINCIPAL
+           ===================================================================== */
+
+        function switchTab(tab) {
+            state.currentTab = tab;
+            ['register', 'stats', 'activities'].forEach(t => {
+                const btn = document.getElementById(`nav-${t}`);
+                if (!btn) return;
+                if (t === tab) {
+                    btn.classList.remove('text-slate-400', 'hover:text-slate-600');
+                    btn.classList.add('text-indigo-600');
+                } else {
+                    btn.classList.remove('text-indigo-600');
+                    btn.classList.add('text-slate-400', 'hover:text-slate-600');
+                }
+            });
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateHeader() {
+            const titleEl = document.getElementById('header-title');
+            const subEl = document.getElementById('header-subtitle');
+            const badgeEl = document.getElementById('header-badge');
+            const todayTotalEl = document.getElementById('today-total-badge');
+
+            const today = new Date();
+            const todayISO = toISODate(today);
+            const todayMinutes = state.logs
+                .filter(l => l.date === todayISO)
+                .reduce((sum, l) => sum + (Number(l.minutes) || 0), 0);
+
+            if (todayTotalEl) todayTotalEl.textContent = formatDuration(todayMinutes);
+
+            if (state.currentTab === 'register') {
+                titleEl.textContent = 'Hoy';
+                subEl.textContent = today.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+                badgeEl.classList.remove('hidden');
+            } else if (state.currentTab === 'stats') {
+                titleEl.textContent = 'Gráficos';
+                subEl.textContent = 'Evolución y equilibrio personal';
+                badgeEl.classList.add('hidden');
+            } else {
+                titleEl.textContent = 'Actividades';
+                subEl.textContent = 'Personaliza tus pilares y categorías';
+                badgeEl.classList.add('hidden');
+            }
+        }
+
+        function renderApp() {
+            updateHeader();
+            const main = document.getElementById('main-content');
+            if (!main) return;
+
+            if (state.isLoading) {
+                main.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-20 space-y-3 text-center">
+                        <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                        <p class="text-sm font-bold text-slate-600">Sincronizando tus datos...</p>
+                        <p class="text-xs text-slate-400">Conectando con tu base de datos en la nube</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (state.needsAuth) {
+                main.innerHTML = renderAuthView();
+                return;
+            }
+
+            if (state.currentTab === 'register') {
+                main.innerHTML = renderRegisterView();
+            } else if (state.currentTab === 'stats') {
+                main.innerHTML = renderStatsView();
+            } else {
+                main.innerHTML = renderActivitiesView();
+            }
+        }
+
+        function renderAuthView() {
+            return `
+                <div class="py-8 px-2 space-y-6 animate-fade-in">
+                    <div class="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm text-center space-y-5">
+                        <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 mx-auto flex items-center justify-center text-3xl">⏱️</div>
+                        <div class="space-y-1.5">
+                            <h2 class="text-xl font-extrabold text-slate-900">Bienvenido a Mi Tiempo</h2>
+                            <p class="text-xs text-slate-500 leading-relaxed">Inicia sesión con tu cuenta de Google para sincronizar tus actividades y gráficos entre tu móvil y tu ordenador.</p>
+                        </div>
+
+                        ${state.authError ? `
+                            <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-3 text-left text-xs leading-relaxed">
+                                <strong>Aviso:</strong> ${escapeHTML(state.authError)}
+                            </div>
+                        ` : ''}
+
+                        <div class="space-y-2.5 pt-1">
+                            <button type="button" onclick="loginWithGoogle()"
+                                class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-slate-900/15 flex items-center justify-center gap-2.5 transition-all">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24">
+                                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                </svg>
+                                <span>Continuar con Google</span>
+                            </button>
+
+                            <button type="button" onclick="useLocalMode()"
+                                class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all">
+                                Probar en modo local (sin cuenta)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           5. VISTA 1: REGISTRO DIARIO (BOTONES POR PILAR + RESUMEN DE HOY)
+           ===================================================================== */
+
+        function renderRegisterView() {
+            const todayISO = toISODate(new Date());
+            const todayLogs = state.logs
+                .filter(l => l.date === todayISO)
+                .slice()
+                .reverse();
+
+            const todayByAct = {};
+            todayLogs.forEach(l => {
+                todayByAct[l.activityId] = (todayByAct[l.activityId] || 0) + (Number(l.minutes) || 0);
+            });
+
+            const activeActs = state.activities.filter(a => !a.archived);
+
+            const pillarsHTML = PILLAR_ORDER.map(pKey => {
+                const p = PILLARS[pKey];
+                const acts = activeActs.filter(a => a.pillar === pKey);
+                if (acts.length === 0) return '';
+
+                return `
+                    <section class="space-y-2.5">
+                        <div class="flex items-center justify-between px-1">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full ${p.dotClass}"></span>
+                                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">${p.name}</h2>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-400">${p.subtitle}</span>
+                        </div>
+
+                        <div class="grid ${acts.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-2.5">
+                            ${acts.map(act => {
+                                const minsToday = todayByAct[act.id] || 0;
+                                return `
+                                    <button type="button" onclick="openLogModal('${escapeHTML(act.id)}')"
+                                        class="group relative bg-white hover:bg-slate-50/80 active:scale-[0.97] border border-slate-200/80 rounded-2xl p-3.5 text-left shadow-sm transition-all flex items-center gap-3">
+                                        <span class="w-11 h-11 rounded-2xl flex-shrink-0 flex items-center justify-center text-2xl transition-transform group-hover:scale-105" style="background-color: ${act.color}18">
+                                            ${act.icon}
+                                        </span>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-sm font-extrabold text-slate-800 truncate">${escapeHTML(act.name)}</div>
+                                            <div class="text-[11px] font-semibold mt-0.5 truncate ${minsToday > 0 ? 'text-indigo-600' : 'text-slate-400'}">
+                                                ${minsToday > 0
+                                                    ? `Hoy: ${formatDuration(minsToday)}`
+                                                    : (act.subtags && act.subtags.length > 0 ? act.subtags.join(' · ') : 'Tocar para sumar')}
+                                            </div>
+                                        </div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </section>
+                `;
+            }).join('');
+
+            const todayListHTML = `
+                <section class="space-y-2.5 pt-1">
+                    <div class="flex items-center justify-between px-1">
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Registrado hoy</h2>
+                        <span class="text-[11px] font-semibold text-slate-400">${todayLogs.length} ${todayLogs.length === 1 ? 'sesión' : 'sesiones'}</span>
+                    </div>
+
+                    ${todayLogs.length === 0 ? `
+                        <div class="bg-white border border-dashed border-slate-200 rounded-2xl p-5 text-center space-y-1">
+                            <p class="text-xs font-bold text-slate-500">Aún no has registrado nada hoy</p>
+                            <p class="text-[11px] text-slate-400">Pulsa cualquier actividad arriba para apuntar tu primer bloque.</p>
+                        </div>
+                    ` : `
+                        <div class="space-y-2">
+                            ${todayLogs.map(log => {
+                                const act = getActivity(log.activityId);
+                                return `
+                                    <div class="bg-white border border-slate-200/80 rounded-2xl p-3 shadow-sm flex items-start justify-between gap-3">
+                                        <div class="flex items-start gap-3 min-w-0">
+                                            <span class="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center text-lg mt-0.5" style="background-color: ${act.color}18">
+                                                ${act.icon}
+                                            </span>
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-1.5 flex-wrap">
+                                                    <span class="text-sm font-bold text-slate-800">${escapeHTML(act.name)}</span>
+                                                    ${log.subtag ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">${escapeHTML(log.subtag)}</span>` : ''}
+                                                    <span class="text-xs font-extrabold text-indigo-600">· ${formatDuration(log.minutes)}</span>
+                                                </div>
+                                                ${log.note ? `<p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHTML(log.note)}</p>` : ''}
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-1 flex-shrink-0">
+                                            <button type="button" onclick="openLogModal('${escapeHTML(log.activityId)}', '${escapeHTML(log.id)}')"
+                                                title="Editar" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 flex items-center justify-center text-xs">
+                                                ✏️
+                                            </button>
+                                            <button type="button" onclick="confirmDeleteLog('${escapeHTML(log.id)}')"
+                                                title="Eliminar" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center text-xs">
+                                                🗑️
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </section>
+            `;
+
+            return `<div class="space-y-5 animate-fade-in">${pillarsHTML}${todayListHTML}</div>`;
+        }
+
+        /* =====================================================================
+           6. MODAL DE REGISTRO RÁPIDO (NUEVO / EDITAR SESIÓN)
+           ===================================================================== */
+
+        window.modalFormState = {
+            logId: null,
+            activityId: null,
+            subtag: '',
+            minutes: 30,
+            customMode: false,
+            note: '',
+            date: toISODate(new Date())
+        };
+
+        function openLogModal(activityId, editLogId = null) {
+            const act = getActivity(activityId);
+            if (editLogId) {
+                const existing = state.logs.find(l => l.id === editLogId);
+                if (!existing) return;
+                window.modalFormState = {
+                    logId: existing.id,
+                    activityId: existing.activityId,
+                    subtag: existing.subtag || '',
+                    minutes: Number(existing.minutes) || 30,
+                    customMode: !QUICK_DURATIONS.includes(Number(existing.minutes)),
+                    note: existing.note || '',
+                    date: existing.date
+                };
+            } else {
+                window.modalFormState = {
+                    logId: null,
+                    activityId: act.id,
+                    subtag: act.subtags && act.subtags.length > 0 ? act.subtags[0] : '',
+                    minutes: 30,
+                    customMode: false,
+                    note: '',
+                    date: toISODate(new Date())
+                };
+            }
+
+            renderLogModalContent();
+            document.getElementById('modal-backdrop').classList.remove('hidden');
+        }
+
+        function renderLogModalContent() {
+            const act = getActivity(window.modalFormState.activityId);
+            const placeholder = (act.subtagPlaceholders && window.modalFormState.subtag && act.subtagPlaceholders[window.modalFormState.subtag])
+                ? act.subtagPlaceholders[window.modalFormState.subtag]
+                : (act.placeholder || 'Añade un breve comentario opcional...');
+
+            const modal = document.getElementById('modal-content');
+            modal.innerHTML = `
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl" style="background-color: ${act.color}18">
+                                ${act.icon}
+                            </span>
+                            <div>
+                                <h3 class="text-lg font-extrabold text-slate-900">${escapeHTML(act.name)}</h3>
+                                <p class="text-xs font-medium text-slate-500">${window.modalFormState.logId ? 'Editar registro' : 'Nuevo registro de tiempo'}</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">✕</button>
+                    </div>
+
+                    ${act.subtags && act.subtags.length > 0 ? `
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Modalidad</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                ${act.subtags.map(tag => `
+                                    <button type="button" onclick="selectModalSubtag('${escapeHTML(tag)}')"
+                                        class="py-2.5 px-3 rounded-xl text-sm font-bold border transition-all ${window.modalFormState.subtag === tag
+                                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                                        ${tag === 'Correr' ? '🏃‍♂️ ' : tag === 'Fuerza' ? '🏋️ ' : ''}${escapeHTML(tag)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Tiempo dedicado</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            ${QUICK_DURATIONS.map(m => `
+                                <button type="button" onclick="selectModalDuration(${m})"
+                                    class="py-2.5 px-2 rounded-xl text-sm font-bold border transition-all ${!window.modalFormState.customMode && window.modalFormState.minutes === m
+                                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                                    ${formatDuration(m)}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div class="pt-1">
+                            <button type="button" onclick="toggleCustomDuration()"
+                                class="w-full py-2 px-3 rounded-xl text-xs font-bold border transition-all ${window.modalFormState.customMode
+                                    ? 'bg-indigo-50 text-indigo-700 border-indigo-300'
+                                    : 'bg-white text-slate-500 border-dashed border-slate-300 hover:bg-slate-50'}">
+                                ${window.modalFormState.customMode ? 'Personalizado (escribe los minutos abajo)' : '+ Otra duración'}
+                            </button>
+                            ${window.modalFormState.customMode ? `
+                                <div class="mt-2 flex items-center gap-2">
+                                    <input id="custom-minutes-input" type="number" min="5" max="600" step="5"
+                                        value="${window.modalFormState.minutes}"
+                                        oninput="window.modalFormState.minutes = parseInt(this.value) || 0"
+                                        class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                        placeholder="Ej: 75">
+                                    <span class="text-xs font-bold text-slate-500 pr-2">minutos</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="modal-note" class="text-xs font-bold uppercase tracking-wider text-slate-500">Comentario (opcional)</label>
+                        <textarea id="modal-note" rows="2"
+                            oninput="window.modalFormState.note = this.value"
+                            placeholder="${escapeHTML(placeholder)}"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none">${escapeHTML(window.modalFormState.note)}</textarea>
+                    </div>
+
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
+                        <span class="text-xs font-bold text-slate-500">📅 Fecha</span>
+                        <input type="date" value="${window.modalFormState.date}"
+                            onchange="window.modalFormState.date = this.value"
+                            class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none">
+                    </div>
+
+                    <button type="button" onclick="saveLogFromModal()"
+                        class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-slate-900/15 transition-all">
+                        ${window.modalFormState.logId ? 'Guardar cambios' : `Guardar ${formatDuration(window.modalFormState.minutes)}`}
+                    </button>
+                </div>
+            `;
+        }
+
+        function selectModalSubtag(tag) {
+            window.modalFormState.subtag = tag;
+            renderLogModalContent();
+        }
+
+        function selectModalDuration(mins) {
+            window.modalFormState.minutes = mins;
+            window.modalFormState.customMode = false;
+            renderLogModalContent();
+        }
+
+        function toggleCustomDuration() {
+            window.modalFormState.customMode = !window.modalFormState.customMode;
+            renderLogModalContent();
+            if (window.modalFormState.customMode) {
+                setTimeout(() => document.getElementById('custom-minutes-input')?.focus(), 50);
+            }
+        }
+
+        async function saveLogFromModal() {
+            const mins = Number(window.modalFormState.minutes);
+            if (!mins || mins <= 0) {
+                showToast('Introduce una duración válida', '⚠️');
+                return;
+            }
+
+            try {
+                if (window.modalFormState.logId) {
+                    const existing = state.logs.find(l => l.id === window.modalFormState.logId);
+                    const updatedLog = {
+                        ...(existing || {}),
+                        id: window.modalFormState.logId,
+                        activityId: window.modalFormState.activityId,
+                        subtag: window.modalFormState.subtag,
+                        minutes: mins,
+                        note: window.modalFormState.note.trim(),
+                        date: window.modalFormState.date
+                    };
+                    if (state.isCloudConnected && currentUser && db) {
+                        await saveLogToCloud(updatedLog);
+                    } else {
+                        const idx = state.logs.findIndex(l => l.id === updatedLog.id);
+                        if (idx !== -1) state.logs[idx] = updatedLog;
+                        saveLocalBackup();
+                        renderApp();
+                    }
+                    showToast('Registro actualizado', '✅');
+                } else {
+                    const newLog = {
+                        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        activityId: window.modalFormState.activityId,
+                        subtag: window.modalFormState.subtag,
+                        minutes: mins,
+                        note: window.modalFormState.note.trim(),
+                        date: window.modalFormState.date
+                    };
+                    if (state.isCloudConnected && currentUser && db) {
+                        await saveLogToCloud(newLog);
+                    } else {
+                        state.logs.push(newLog);
+                        saveLocalBackup();
+                        renderApp();
+                    }
+                    const act = getActivity(window.modalFormState.activityId);
+                    showToast(`+${formatDuration(mins)} en ${act.name}`, act.icon);
+                }
+
+                closeModal();
+            } catch (err) {
+                console.error('Error guardando registro:', err);
+                showToast('Error al guardar', '⚠️');
+            }
+        }
+
+        function confirmDeleteLog(logId) {
+            const log = state.logs.find(l => l.id === logId);
+            if (!log) return;
+            const act = getActivity(log.activityId);
+            const modal = document.getElementById('modal-content');
+            modal.innerHTML = `
+                <div class="space-y-4 text-center py-2">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 mx-auto flex items-center justify-center text-2xl">🗑️</div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">¿Eliminar este registro?</h3>
+                        <p class="text-xs text-slate-500 mt-1">${escapeHTML(act.name)} · ${formatDuration(log.minutes)}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 pt-2">
+                        <button type="button" onclick="closeModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancelar</button>
+                        <button type="button" onclick="deleteLog('${escapeHTML(logId)}')" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Eliminar</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-backdrop').classList.remove('hidden');
+        }
+
+        async function deleteLog(logId) {
+            try {
+                if (state.isCloudConnected && currentUser && db) {
+                    await deleteLogFromCloud(logId);
+                } else {
+                    state.logs = state.logs.filter(l => l.id !== logId);
+                    saveLocalBackup();
+                    renderApp();
+                }
+                closeModal();
+                showToast('Registro eliminado', '🗑️');
+            } catch (err) {
+                console.error('Error eliminando registro:', err);
+                showToast('Error al eliminar', '⚠️');
+            }
+        }
+
+        /* =====================================================================
+           7. VISTA 2: GRÁFICOS Y ESTADÍSTICAS (SEMANA, MES, AÑO)
+           ===================================================================== */
+
+        function setStatsPeriod(period) {
+            state.statsPeriod = period;
+            state.statsSelectedPillar = null;
+            renderApp();
+        }
+
+        function shiftStatsPeriod(delta) {
+            const d = new Date(state.statsAnchorDate);
+            if (state.statsPeriod === 'week') {
+                d.setDate(d.getDate() + delta * 7);
+            } else if (state.statsPeriod === 'month') {
+                d.setDate(1);
+                d.setMonth(d.getMonth() + delta);
+            } else {
+                d.setFullYear(d.getFullYear() + delta);
+            }
+            state.statsAnchorDate = d;
+            renderApp();
+        }
+
+        function setStatsFilterActivity(actId) {
+            state.statsFilterActivity = actId;
+            renderApp();
+        }
+
+        function togglePillarFilter(pillarId) {
+            state.statsSelectedPillar = state.statsSelectedPillar === pillarId ? null : pillarId;
+            renderApp();
+        }
+
+        function getPeriodRange() {
+            const anchor = new Date(state.statsAnchorDate);
+            if (state.statsPeriod === 'week') {
+                const start = getMondayOfWeek(anchor);
+                const end = getSundayOfWeek(anchor);
+                const label = `${start.getDate()} ${MONTHS_SHORT[start.getMonth()]} – ${end.getDate()} ${MONTHS_SHORT[end.getMonth()]} ${end.getFullYear()}`;
+                return { startISO: toISODate(start), endISO: toISODate(end), start, end, label };
+            }
+            if (state.statsPeriod === 'month') {
+                const start = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+                const end = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0);
+                const label = `${MONTHS_LONG[anchor.getMonth()]} ${anchor.getFullYear()}`;
+                return { startISO: toISODate(start), endISO: toISODate(end), start, end, label };
+            }
+            const start = new Date(anchor.getFullYear(), 0, 1);
+            const end = new Date(anchor.getFullYear(), 11, 31);
+            const label = `Año ${anchor.getFullYear()}`;
+            return { startISO: toISODate(start), endISO: toISODate(end), start, end, label };
+        }
+
+        function getPeriodLogs(range) {
+            return state.logs.filter(l => l.date >= range.startISO && l.date <= range.endISO);
+        }
+
+        function renderStatsView() {
+            const range = getPeriodRange();
+            const periodLogs = getPeriodLogs(range);
+            const totalMinutes = periodLogs.reduce((s, l) => s + (Number(l.minutes) || 0), 0);
+
+            let chartsHTML = '';
+            if (state.statsPeriod === 'week') {
+                chartsHTML = renderWeeklyCharts(range, periodLogs);
+            } else if (state.statsPeriod === 'month') {
+                chartsHTML = renderMonthlyCharts(range, periodLogs);
+            } else {
+                chartsHTML = renderYearlyCharts(range, periodLogs);
+            }
+
+            return `
+                <div class="space-y-4 animate-fade-in">
+                    <!-- Selector Semana / Mes / Año -->
+                    <div class="bg-slate-200/70 p-1 rounded-2xl grid grid-cols-3 gap-1">
+                        ${[
+                            { id: 'week', label: 'Semana' },
+                            { id: 'month', label: 'Mes' },
+                            { id: 'year', label: 'Año' }
+                        ].map(p => `
+                            <button type="button" onclick="setStatsPeriod('${p.id}')"
+                                class="py-2 rounded-xl text-xs font-bold transition-all ${state.statsPeriod === p.id
+                                    ? 'bg-white text-slate-900 shadow-sm'
+                                    : 'text-slate-500 hover:text-slate-700'}">
+                                ${p.label}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Navegación del periodo < > -->
+                    <div class="bg-white border border-slate-200/80 rounded-2xl px-3 py-2.5 flex items-center justify-between shadow-sm">
+                        <button type="button" onclick="shiftStatsPeriod(-1)" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 font-bold flex items-center justify-center">‹</button>
+                        <div class="text-center">
+                            <div class="text-sm font-extrabold text-slate-800">${escapeHTML(range.label)}</div>
+                            <div class="text-[11px] font-semibold text-indigo-600">Total: ${formatHoursDecimal(totalMinutes)}</div>
+                        </div>
+                        <button type="button" onclick="shiftStatsPeriod(1)" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 font-bold flex items-center justify-center">›</button>
+                    </div>
+
+                    ${chartsHTML}
+                </div>
+            `;
+        }
+
+        function renderWeeklyCharts(range, periodLogs) {
+            const days = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(range.start);
+                d.setDate(range.start.getDate() + i);
+                const iso = toISODate(d);
+                const dayLogs = periodLogs.filter(l => l.date === iso);
+                const byPillar = { desarrollo: 0, salud: 0, disfrute: 0 };
+                dayLogs.forEach(l => {
+                    const act = getActivity(l.activityId);
+                    byPillar[act.pillar] = (byPillar[act.pillar] || 0) + (Number(l.minutes) || 0);
+                });
+                const total = byPillar.desarrollo + byPillar.salud + byPillar.disfrute;
+                days.push({ label: DAYS_SHORT[i], dayNum: d.getDate(), byPillar, total, isToday: iso === toISODate(new Date()) });
+            }
+
+            const maxMins = Math.max(60, ...days.map(d => d.total));
+
+            return `
+                <!-- Gráfico de barras apiladas L-D -->
+                <section class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-800">Ritmo día a día</h3>
+                            <p class="text-[11px] text-slate-400">Horas repartidas por pilar</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-[10px] font-bold text-slate-500">
+                            ${PILLAR_ORDER.map(k => `
+                                <span class="flex items-center gap-1">
+                                    <span class="w-2 h-2 rounded-full" style="background:${PILLARS[k].color}"></span>${PILLARS[k].name.slice(0, 3)}.
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-2 items-end h-44 pt-4">
+                        ${days.map(d => {
+                            const totalPct = Math.round((d.total / maxMins) * 100);
+                            const pDes = d.total ? (d.byPillar.desarrollo / d.total) * 100 : 0;
+                            const pSal = d.total ? (d.byPillar.salud / d.total) * 100 : 0;
+                            const pDis = d.total ? (d.byPillar.disfrute / d.total) * 100 : 0;
+                            return `
+                                <div class="flex flex-col items-center h-full justify-end gap-1.5">
+                                    <span class="text-[10px] font-bold ${d.total > 0 ? 'text-slate-600' : 'text-slate-300'}">
+                                        ${d.total > 0 ? formatHoursDecimal(d.total).replace(' h', 'h') : '·'}
+                                    </span>
+                                    <div class="w-full max-w-[26px] h-28 bg-slate-100 rounded-lg overflow-hidden flex flex-col-reverse">
+                                        ${d.total > 0 ? `
+                                            <div class="w-full flex flex-col-reverse transition-all duration-300" style="height: ${Math.max(8, totalPct)}%">
+                                                ${pDes > 0 ? `<div style="height:${pDes}%; background:${PILLARS.desarrollo.color}"></div>` : ''}
+                                                ${pSal > 0 ? `<div style="height:${pSal}%; background:${PILLARS.salud.color}"></div>` : ''}
+                                                ${pDis > 0 ? `<div style="height:${pDis}%; background:${PILLARS.disfrute.color}"></div>` : ''}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                    <div class="text-center leading-tight">
+                                        <div class="text-[11px] font-extrabold ${d.isToday ? 'text-indigo-600' : 'text-slate-700'}">${d.label}</div>
+                                        <div class="text-[9px] font-medium text-slate-400">${d.dayNum}</div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </section>
+
+                ${renderActivityBreakdown(periodLogs, range, 'Desglose semanal')}
+            `;
+        }
+
+        function renderMonthlyCharts(range, periodLogs) {
+            const pillarTotals = { desarrollo: 0, salud: 0, disfrute: 0 };
+            periodLogs.forEach(l => {
+                const act = getActivity(l.activityId);
+                pillarTotals[act.pillar] = (pillarTotals[act.pillar] || 0) + (Number(l.minutes) || 0);
+            });
+            const totalMins = pillarTotals.desarrollo + pillarTotals.salud + pillarTotals.disfrute;
+
+            const radius = 52;
+            const circumference = 2 * Math.PI * radius;
+            let offset = 0;
+            const segments = PILLAR_ORDER.map(k => {
+                const val = pillarTotals[k];
+                const pct = totalMins > 0 ? val / totalMins : 0;
+                const dash = pct * circumference;
+                const seg = { key: k, val, pct: Math.round(pct * 100), dash, offset };
+                offset += dash;
+                return seg;
+            });
+
+            const filteredLogs = state.statsFilterActivity === 'all'
+                ? periodLogs
+                : periodLogs.filter(l => l.activityId === state.statsFilterActivity);
+
+            const weekBuckets = [0, 0, 0, 0, 0];
+            filteredLogs.forEach(l => {
+                const day = parseISODate(l.date).getDate();
+                const idx = Math.min(4, Math.floor((day - 1) / 7));
+                weekBuckets[idx] += Number(l.minutes) || 0;
+            });
+            const daysInMonth = range.end.getDate();
+            const numWeeks = daysInMonth > 28 ? 5 : 4;
+            const visibleBuckets = weekBuckets.slice(0, numWeeks);
+            const maxWeekMins = Math.max(60, ...visibleBuckets);
+
+            const filterColor = state.statsFilterActivity === 'all'
+                ? '#4f46e5'
+                : getActivity(state.statsFilterActivity).color;
+
+            const breakdownLogs = state.statsSelectedPillar
+                ? periodLogs.filter(l => getActivity(l.activityId).pillar === state.statsSelectedPillar)
+                : periodLogs;
+
+            return `
+                <!-- Anillo de 3 Pilares -->
+                <section class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-800">Equilibrio del mes</h3>
+                        <p class="text-[11px] text-slate-400">Pulsa un pilar para filtrar el desglose inferior</p>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <div class="relative w-32 h-32 flex-shrink-0">
+                            <svg viewBox="0 0 140 140" class="w-full h-full -rotate-90">
+                                <circle cx="70" cy="70" r="${radius}" fill="none" stroke="#f1f5f9" stroke-width="18"></circle>
+                                ${totalMins > 0 ? segments.map(s => `
+                                    <circle cx="70" cy="70" r="${radius}" fill="none"
+                                        stroke="${PILLARS[s.key].color}"
+                                        stroke-width="${state.statsSelectedPillar === s.key ? 22 : 18}"
+                                        stroke-dasharray="${s.dash} ${circumference - s.dash}"
+                                        stroke-dashoffset="${-s.offset}"
+                                        class="cursor-pointer transition-all"
+                                        onclick="togglePillarFilter('${s.key}')"></circle>
+                                `).join('') : ''}
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                <span class="text-base font-extrabold text-slate-900">${formatHoursDecimal(totalMins)}</span>
+                                <span class="text-[10px] font-semibold text-slate-400">total</span>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 space-y-2">
+                            ${segments.map(s => {
+                                const p = PILLARS[s.key];
+                                const isSelected = state.statsSelectedPillar === s.key;
+                                return `
+                                    <button type="button" onclick="togglePillarFilter('${s.key}')"
+                                        class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl border text-left transition-all ${isSelected
+                                            ? 'bg-slate-900 text-white border-slate-900'
+                                            : 'bg-slate-50 border-slate-200/70 text-slate-700 hover:bg-slate-100'}">
+                                        <span class="flex items-center gap-2 text-xs font-bold">
+                                            <span class="w-2.5 h-2.5 rounded-full" style="background:${p.color}"></span>
+                                            ${p.name}
+                                        </span>
+                                        <span class="text-xs font-extrabold">${s.pct}%</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Evolución por semanas con filtro -->
+                <section class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-800">Constancia por semanas</h3>
+                        <p class="text-[11px] text-slate-400">Filtra para revisar un hábito concreto</p>
+                    </div>
+
+                    ${renderActivityFilterChips()}
+
+                    <div class="grid gap-3 items-end h-36 pt-3" style="grid-template-columns: repeat(${numWeeks}, minmax(0, 1fr))">
+                        ${visibleBuckets.map((mins, idx) => {
+                            const hPct = Math.round((mins / maxWeekMins) * 100);
+                            return `
+                                <div class="flex flex-col items-center h-full justify-end gap-1.5">
+                                    <span class="text-[10px] font-bold ${mins > 0 ? 'text-slate-600' : 'text-slate-300'}">${mins > 0 ? formatHoursDecimal(mins) : '0 h'}</span>
+                                    <div class="w-full max-w-[36px] h-24 bg-slate-100 rounded-xl overflow-hidden flex items-end">
+                                        ${mins > 0 ? `<div class="w-full rounded-t-xl transition-all duration-300" style="height:${Math.max(10, hPct)}%; background:${filterColor}"></div>` : ''}
+                                    </div>
+                                    <span class="text-[11px] font-bold text-slate-500">Sem ${idx + 1}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </section>
+
+                ${renderActivityBreakdown(
+                    breakdownLogs,
+                    range,
+                    state.statsSelectedPillar ? `Actividades de ${PILLARS[state.statsSelectedPillar].name}` : 'Desglose mensual'
+                )}
+            `;
+        }
+
+        function renderYearlyCharts(range, periodLogs) {
+            const filteredLogs = state.statsFilterActivity === 'all'
+                ? periodLogs
+                : periodLogs.filter(l => l.activityId === state.statsFilterActivity);
+
+            const monthBuckets = Array(12).fill(0);
+            filteredLogs.forEach(l => {
+                const m = parseISODate(l.date).getMonth();
+                monthBuckets[m] += Number(l.minutes) || 0;
+            });
+            const maxMonthMins = Math.max(60, ...monthBuckets);
+            const filterColor = state.statsFilterActivity === 'all'
+                ? '#4f46e5'
+                : getActivity(state.statsFilterActivity).color;
+
+            return `
+                ${renderActivityBreakdown(periodLogs, range, 'Ranking anual acumulado')}
+
+                <!-- Evolución 12 meses -->
+                <section class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-800">Tendencia mes a mes</h3>
+                        <p class="text-[11px] text-slate-400">Compara los 12 meses del año</p>
+                    </div>
+
+                    ${renderActivityFilterChips()}
+
+                    <div class="grid grid-cols-12 gap-1 items-end h-40 pt-4">
+                        ${monthBuckets.map((mins, idx) => {
+                            const hPct = Math.round((mins / maxMonthMins) * 100);
+                            return `
+                                <div class="flex flex-col items-center h-full justify-end gap-1" title="${MONTHS_LONG[idx]}: ${formatHoursDecimal(mins)}">
+                                    <span class="text-[8px] font-bold ${mins > 0 ? 'text-slate-500' : 'text-transparent'}">${mins > 0 ? Math.round(mins / 60) + 'h' : '0'}</span>
+                                    <div class="w-full h-24 bg-slate-100 rounded-md overflow-hidden flex items-end">
+                                        ${mins > 0 ? `<div class="w-full rounded-t-md transition-all" style="height:${Math.max(8, hPct)}%; background:${filterColor}"></div>` : ''}
+                                    </div>
+                                    <span class="text-[9px] font-bold text-slate-500">${MONTHS_SHORT[idx].slice(0, 1)}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderActivityFilterChips() {
+            return `
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                    <button type="button" onclick="setStatsFilterActivity('all')"
+                        class="flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all ${state.statsFilterActivity === 'all'
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                        Todo
+                    </button>
+                    ${state.activities.map(act => `
+                        <button type="button" onclick="setStatsFilterActivity('${escapeHTML(act.id)}')"
+                            class="flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all ${state.statsFilterActivity === act.id
+                                ? 'text-white border-transparent'
+                                : 'bg-slate-50 text-slate-600 border-slate-200'}"
+                            style="${state.statsFilterActivity === act.id ? `background:${act.color}` : ''}">
+                            ${act.icon} ${escapeHTML(act.name)}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderActivityBreakdown(logs, range, title) {
+            const byAct = {};
+            logs.forEach(l => {
+                if (!byAct[l.activityId]) byAct[l.activityId] = { minutes: 0, subtags: {}, notesCount: 0, count: 0 };
+                byAct[l.activityId].minutes += Number(l.minutes) || 0;
+                byAct[l.activityId].count += 1;
+                if (l.note && l.note.trim()) byAct[l.activityId].notesCount += 1;
+                if (l.subtag) {
+                    byAct[l.activityId].subtags[l.subtag] = (byAct[l.activityId].subtags[l.subtag] || 0) + (Number(l.minutes) || 0);
+                }
+            });
+
+            const rows = Object.entries(byAct)
+                .map(([activityId, info]) => ({ activity: getActivity(activityId), ...info }))
+                .sort((a, b) => b.minutes - a.minutes);
+
+            const maxMins = rows.length > 0 ? rows[0].minutes : 1;
+
+            return `
+                <section class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-800">${escapeHTML(title)}</h3>
+                            <p class="text-[11px] text-slate-400">Pulsa una actividad para ver tu diario de notas</p>
+                        </div>
+                        ${state.statsSelectedPillar ? `
+                            <button type="button" onclick="togglePillarFilter('${state.statsSelectedPillar}')" class="text-[11px] font-bold text-indigo-600">Ver todo</button>
+                        ` : ''}
+                    </div>
+
+                    ${rows.length === 0 ? `
+                        <div class="py-6 text-center text-xs text-slate-400">Sin registros en este periodo.</div>
+                    ` : `
+                        <div class="space-y-3">
+                            ${rows.map(r => {
+                                const pct = Math.max(6, Math.round((r.minutes / maxMins) * 100));
+                                const subEntries = Object.entries(r.subtags);
+                                return `
+                                    <button type="button" onclick="openNotesDiaryModal('${escapeHTML(r.activity.id)}', '${range.startISO}', '${range.endISO}', '${escapeHTML(range.label)}')"
+                                        class="w-full text-left group hover:bg-slate-50 p-2 -mx-2 rounded-xl transition-all space-y-1.5">
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span class="flex items-center gap-2 font-bold text-slate-800">
+                                                <span>${r.activity.icon}</span>
+                                                <span>${escapeHTML(r.activity.name)}</span>
+                                                ${r.activity.archived ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-400">Archivada</span>` : ''}
+                                                ${r.notesCount > 0 ? `<span class="text-[10px] font-semibold text-slate-400">📝 ${r.notesCount}</span>` : ''}
+                                            </span>
+                                            <span class="font-extrabold text-slate-900">${formatDuration(r.minutes)}</span>
+                                        </div>
+                                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${r.activity.color}"></div>
+                                        </div>
+                                        ${subEntries.length > 0 ? `
+                                            <div class="text-[11px] text-slate-500 font-medium pl-6">
+                                                ${subEntries.map(([st, mins]) => `${escapeHTML(st)}: <strong class="text-slate-700">${formatDuration(mins)}</strong>`).join(' · ')}
+                                            </div>
+                                        ` : ''}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </section>
+            `;
+        }
+
+        function openNotesDiaryModal(activityId, startISO, endISO, periodLabel) {
+            const act = getActivity(activityId);
+            const actLogs = state.logs
+                .filter(l => l.activityId === activityId && l.date >= startISO && l.date <= endISO)
+                .slice()
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            const totalMins = actLogs.reduce((s, l) => s + (Number(l.minutes) || 0), 0);
+            const modal = document.getElementById('modal-content');
+            modal.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl" style="background:${act.color}18">${act.icon}</span>
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-900">Diario de ${escapeHTML(act.name)}</h3>
+                                <p class="text-xs text-slate-500">${escapeHTML(periodLabel)} · ${formatDuration(totalMins)}</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">✕</button>
+                    </div>
+
+                    <div class="space-y-2 max-h-[55vh] overflow-y-auto pr-1">
+                        ${actLogs.length === 0 ? `
+                            <p class="text-xs text-slate-400 text-center py-6">No hay registros en este periodo.</p>
+                        ` : actLogs.map(l => `
+                            <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3 space-y-1">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-slate-700">
+                                        ${formatHumanDate(l.date)}
+                                        ${l.subtag ? `<span class="ml-1.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px]">${escapeHTML(l.subtag)}</span>` : ''}
+                                    </span>
+                                    <span class="font-extrabold text-indigo-600">${formatDuration(l.minutes)}</span>
+                                </div>
+                                ${l.note ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHTML(l.note)}</p>` : `<p class="text-[11px] italic text-slate-400">Sin comentario</p>`}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-backdrop').classList.remove('hidden');
+        }
+
+        /* =====================================================================
+           8. VISTA 3: GESTIÓN DE ACTIVIDADES Y DATOS
+           ===================================================================== */
+
+        function renderActivitiesView() {
+            const activeActs = state.activities.filter(a => !a.archived);
+            const archivedActs = state.activities.filter(a => a.archived);
+
+            return `
+                <div class="space-y-5 animate-fade-in">
+                    <button type="button" onclick="openNewActivityModal()"
+                        class="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all">
+                        <span class="text-lg leading-none">+</span>
+                        <span>Nueva actividad</span>
+                    </button>
+
+                    ${PILLAR_ORDER.map(pKey => {
+                        const p = PILLARS[pKey];
+                        const acts = activeActs.filter(a => a.pillar === pKey);
+                        return `
+                            <section class="space-y-2">
+                                <div class="flex items-center gap-2 px-1">
+                                    <span class="w-2.5 h-2.5 rounded-full ${p.dotClass}"></span>
+                                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">${p.name}</h3>
+                                </div>
+                                <div class="space-y-2">
+                                    ${acts.length === 0 ? `
+                                        <p class="text-xs text-slate-400 px-1">Sin actividades activas en este pilar.</p>
+                                    ` : acts.map(act => `
+                                        <div class="bg-white border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between gap-3 shadow-sm">
+                                            <div class="flex items-center gap-3 min-w-0">
+                                                <span class="w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center text-xl" style="background:${act.color}18">${act.icon}</span>
+                                                <div class="min-w-0">
+                                                    <div class="text-sm font-bold text-slate-800 truncate">${escapeHTML(act.name)}</div>
+                                                    ${act.subtags && act.subtags.length > 0 ? `<div class="text-[11px] text-slate-400 truncate">${act.subtags.map(escapeHTML).join(' · ')}</div>` : ''}
+                                                </div>
+                                            </div>
+                                            <button type="button" onclick="toggleArchiveActivity('${escapeHTML(act.id)}')"
+                                                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold flex-shrink-0">
+                                                Archivar
+                                            </button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </section>
+                        `;
+                    }).join('')}
+
+                    ${archivedActs.length > 0 ? `
+                        <section class="space-y-2 pt-2">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 px-1">Archivadas (conservan histórico)</h3>
+                            <div class="space-y-2">
+                                ${archivedActs.map(act => `
+                                    <div class="bg-slate-100/80 border border-slate-200/70 rounded-2xl p-3 flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3 opacity-70">
+                                            <span class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-lg">${act.icon}</span>
+                                            <span class="text-sm font-bold text-slate-600">${escapeHTML(act.name)}</span>
+                                        </div>
+                                        <button type="button" onclick="toggleArchiveActivity('${escapeHTML(act.id)}')"
+                                            class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-indigo-600 text-[11px] font-bold">
+                                            Restaurar
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </section>
+                    ` : ''}
+
+                    <!-- Zona de datos y estado de la nube -->
+                    <section class="bg-white border border-slate-200/80 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Cuenta y Nube</h3>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${state.isCloudConnected ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                                <span class="w-1.5 h-1.5 rounded-full ${state.isCloudConnected ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                                ${escapeHTML(state.syncStatus)}
+                            </span>
+                        </div>
+                        ${state.isCloudConnected ? `
+                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2.5">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-slate-800 truncate">${escapeHTML(state.userName)}</div>
+                                    <div class="text-[11px] text-slate-400 truncate">${escapeHTML(state.userEmail)}</div>
+                                </div>
+                                <button type="button" onclick="logoutUser()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 text-[11px] font-bold flex-shrink-0">
+                                    Salir
+                                </button>
+                            </div>
+                        ` : `
+                            <button type="button" onclick="loginWithGoogle()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all">
+                                Conectar con mi cuenta de Google
+                            </button>
+                        `}
+                        <p class="text-xs text-slate-500">Tus actividades y registros se sincronizan con Firebase Firestore (y respaldo local). Puedes cargar datos demo o empezar de cero cuando quieras.</p>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="confirmResetData('demo')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
+                                Cargar datos demo
+                            </button>
+                            <button type="button" onclick="confirmResetData('empty')" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-all">
+                                Empezar de cero
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            `;
+        }
+
+        async function toggleArchiveActivity(actId) {
+            const act = state.activities.find(a => a.id === actId);
+            if (!act) return;
+            const updated = { ...act, archived: !act.archived };
+            try {
+                if (state.isCloudConnected && currentUser && db) {
+                    await saveActivityToCloud(updated);
+                } else {
+                    act.archived = updated.archived;
+                    saveLocalBackup();
+                    renderApp();
+                }
+                showToast(updated.archived ? `${updated.name} archivada (histórico intacto)` : `${updated.name} restaurada`, updated.archived ? '📦' : '✨');
+            } catch (err) {
+                console.error('Error actualizando actividad:', err);
+                showToast('Error al actualizar', '⚠️');
+            }
+        }
+
+        function openNewActivityModal() {
+            const icons = ['📌', '🧘', '🎨', '💻', '✍️', '🚴', '🎹', '🗣️', '🌱', '🎯'];
+            const colors = ['#1d4ed8', '#0ea5e9', '#8b5cf6', '#10b981', '#f97316', '#ec4899', '#eab308', '#ef4444'];
+
+            const modal = document.getElementById('modal-content');
+            modal.innerHTML = `
+                <form onsubmit="createActivity(event)" class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-extrabold text-slate-900">Nueva actividad</h3>
+                        <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">✕</button>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Nombre</label>
+                        <input id="new-act-name" type="text" required maxlength="30" placeholder="Ej: Meditación, Podcast, Pintura..."
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Pilar</label>
+                        <select id="new-act-pillar" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="desarrollo">🔵 Desarrollo</option>
+                            <option value="salud">🟢 Salud</option>
+                            <option value="disfrute">🟠 Disfrute</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Icono</label>
+                        <div class="grid grid-cols-5 gap-2">
+                            ${icons.map((ic, idx) => `
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="new-act-icon" value="${ic}" ${idx === 0 ? 'checked' : ''} class="peer sr-only">
+                                    <div class="h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-xl peer-checked:bg-indigo-50 peer-checked:border-indigo-500 peer-checked:ring-2 peer-checked:ring-indigo-200">${ic}</div>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Color</label>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            ${colors.map((c, idx) => `
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="new-act-color" value="${c}" ${idx === 0 ? 'checked' : ''} class="peer sr-only">
+                                    <div class="w-8 h-8 rounded-full peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-slate-900" style="background:${c}"></div>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Subetiquetas opcionales (separadas por comas)</label>
+                        <input id="new-act-subtags" type="text" placeholder="Ej: Teoría, Práctica"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-bold text-sm">Crear actividad</button>
+                </form>
+            `;
+            document.getElementById('modal-backdrop').classList.remove('hidden');
+        }
+
+        async function createActivity(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-act-name').value.trim();
+            const pillar = document.getElementById('new-act-pillar').value;
+            const icon = document.querySelector('input[name="new-act-icon"]:checked')?.value || '📌';
+            const color = document.querySelector('input[name="new-act-color"]:checked')?.value || '#3b82f6';
+            const rawSubs = document.getElementById('new-act-subtags').value.trim();
+            const subtags = rawSubs ? rawSubs.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+            if (!name) return;
+
+            const newAct = {
+                id: 'act_' + Date.now(),
+                name,
+                pillar,
+                icon,
+                color,
+                subtags,
+                placeholder: `Ej: Qué has trabajado hoy en ${name}...`,
+                archived: false,
+                order: state.activities.length
+            };
+
+            try {
+                if (state.isCloudConnected && currentUser && db) {
+                    await saveActivityToCloud(newAct);
+                } else {
+                    state.activities.push(newAct);
+                    saveLocalBackup();
+                    renderApp();
+                }
+                closeModal();
+                showToast(`Actividad "${name}" creada`, icon);
+            } catch (err) {
+                console.error('Error creando actividad:', err);
+                showToast('Error al crear actividad', '⚠️');
+            }
+        }
+
+        function confirmResetData(mode) {
+            const isDemo = mode === 'demo';
+            const modal = document.getElementById('modal-content');
+            modal.innerHTML = `
+                <div class="space-y-4 text-center py-2">
+                    <div class="w-12 h-12 rounded-2xl ${isDemo ? 'bg-indigo-50 text-indigo-600' : 'bg-rose-50 text-rose-600'} mx-auto flex items-center justify-center text-2xl">${isDemo ? '📊' : '🧹'}</div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">${isDemo ? '¿Cargar datos de ejemplo?' : '¿Empezar de cero?'}</h3>
+                        <p class="text-xs text-slate-500 mt-1">${isDemo
+                            ? 'Se restaurarán las 7 actividades base y registros de ejemplo para probar los gráficos.'
+                            : 'Se borrarán todos los registros de tiempo pero mantendrás tus actividades configuradas.'}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 pt-2">
+                        <button type="button" onclick="closeModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancelar</button>
+                        <button type="button" onclick="executeResetData('${mode}')" class="py-2.5 rounded-xl ${isDemo ? 'bg-indigo-600' : 'bg-rose-600'} text-white text-xs font-bold">Confirmar</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-backdrop').classList.remove('hidden');
+        }
+
+        async function executeResetData(mode) {
+            closeModal();
+            showToast('Actualizando datos...', '⏳');
+
+            try {
+                if (state.isCloudConnected && currentUser && db) {
+                    const ops = [];
+                    const existingLogs = await getDocs(getUserCollectionRef('logs'));
+                    existingLogs.docs.forEach(d => ops.push({ type: 'delete', ref: d.ref }));
+
+                    if (mode === 'demo') {
+                        const existingActs = await getDocs(getUserCollectionRef('activities'));
+                        existingActs.docs.forEach(d => ops.push({ type: 'delete', ref: d.ref }));
+
+                        DEFAULT_ACTIVITIES.forEach((act, idx) => {
+                            ops.push({ type: 'set', ref: getUserDocRef('activities', act.id), data: { ...act, order: idx } });
+                        });
+                        generateDemoLogs().forEach(log => {
+                            ops.push({ type: 'set', ref: getUserDocRef('logs', log.id), data: log });
+                        });
+                    }
+                    await commitBatchedWrites(ops);
+                } else {
+                    if (mode === 'empty') {
+                        state.logs = [];
+                    } else {
+                        state.activities = cloneData(DEFAULT_ACTIVITIES);
+                        state.logs = generateDemoLogs();
+                    }
+                    saveLocalBackup();
+                    renderApp();
+                }
+
+                showToast(
+                    mode === 'empty' ? 'Registros limpiados. ¡Listo para empezar!' : 'Datos de ejemplo cargados',
+                    mode === 'empty' ? '✨' : '📊'
+                );
+            } catch (err) {
+                console.error('Error reiniciando datos:', err);
+                showToast('Error al reiniciar los datos', '⚠️');
+            }
+        }
+
+        /* =====================================================================
+           9. UTILIDADES DE INTERFAZ (MODALES Y TOAST)
+           ===================================================================== */
+
+        function closeModal(event) {
+            if (event && event.target && event.target.id !== 'modal-backdrop') return;
+            document.getElementById('modal-backdrop').classList.add('hidden');
+        }
+
+        function showToast(msg, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        /* =====================================================================
+           10. EXPOSICIÓN DE HANDLERS Y ARRANQUE SEGURO
+           ===================================================================== */
+
+        Object.assign(window, {
+            switchTab,
+            closeModal,
+            openLogModal,
+            confirmDeleteLog,
+            selectModalSubtag,
+            selectModalDuration,
+            toggleCustomDuration,
+            saveLogFromModal,
+            deleteLog,
+            setStatsPeriod,
+            shiftStatsPeriod,
+            setStatsFilterActivity,
+            togglePillarFilter,
+            openNotesDiaryModal,
+            openNewActivityModal,
+            toggleArchiveActivity,
+            confirmResetData,
+            createActivity,
+            executeResetData,
+            loginWithGoogle,
+            useLocalMode,
+            logoutUser
+        });
+
+        // En <script type="module">, DOMContentLoaded puede haberse disparado ya mientras cargaban los imports
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => initFirebaseAndLoad());
+        } else {
+            initFirebaseAndLoad();
+        }
+    </script>
+</body>
+</html>
